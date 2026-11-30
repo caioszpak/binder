@@ -2,6 +2,7 @@
 Uso: MK_VIDEO=<video> python -I render.py [--seco] [--quadros t1,t2,...]
   --seco: só imprime a linha do tempo dos eventos
   --quadros: salva só esses instantes (s) em stills/ para conferir, sem gerar vídeo
+  --desde T: refaz só do trecho que contém T em diante, em video_fim.mp4 (emendar com o concat do SKILL.md)
 """
 import sys, os, json, subprocess
 import numpy as np, cv2
@@ -376,8 +377,9 @@ def main():
         print("total", round(TOT, 2), "eventos", len(eventos())); return
     quadros = None
     if "--quadros" in args: quadros = [float(x) for x in args[args.index("--quadros") + 1].split(",")]
+    desde = float(args[args.index("--desde") + 1]) if "--desde" in args else 0.0   # refazer só do trecho em diante
     os.makedirs(B + "/stills", exist_ok=True)
-    out = B + "/video.mp4"
+    out = B + ("/video_fim.mp4" if desde else "/video.mp4")
     enc = None if quadros else subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", "30", "-i", "-",
          "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-colorspace", "bt709",
@@ -386,6 +388,7 @@ def main():
     for si, ((a, b), nseg) in enumerate(zip(BND, SEGF)):
         t_ini, t_fim = k / FPS, (k + nseg) / FPS
         if quadros and not any(t_ini <= q < t_fim for q in quadros): k += nseg; continue
+        if t_fim <= desde: k += nseg; continue
         dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(a), "-t", str(b - a), "-i", SRC, "-vf", VF, "-f", "rawvideo", "-"],
                                stdout=subprocess.PIPE)
         face = None

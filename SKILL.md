@@ -84,6 +84,7 @@ Trabalhar numa pasta só do vídeo (`trab/`). `SKILL` = pasta desta skill.
 4. `_warp` limita a translação para o quadro cobrir a tela (nunca remover: faixa esticada na borda).
 5. Whisper "medium" pode faltar memória com outro processo pesado junto: o `transcrever.py` cai sozinho para o "small".
 6. Dois renders ao mesmo tempo gravam no mesmo arquivo: esperar um acabar.
+7. **Falta de memória no meio do render** (outro processo pesado junto): não refazer tudo. `render.py --desde <início do trecho que faltou>` grava `video_fim.mp4`; emendar com `ffmpeg -i video_parcial.mp4 -i video_fim.mp4 -filter_complex "[0:v]trim=end_frame=<quadro do início>,setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1:a=0[v]" -map "[v]" -c:v libx264 -crf 17 video.mp4` (quadro do início = soma dos quadros dos trechos anteriores, o `--seco` e o log mostram).
 
 ## Gancho (vídeo novo com roteiro)
 Formatos que funcionam: **"UMA DOENÇA EM 60 SEGUNDOS: [NOME]"**, **"NÃO [FAÇA X] SEM [N COISAS]"**, **"ESQUECE [A], [B] FAZ [C]"**. Afirmação, número, nome da coisa; o verbo respeita a evidência (estudo observacional = "foi associado a", nunca "causa").
