@@ -77,6 +77,7 @@ Trabalhar numa pasta só do vídeo (`trab/`). `SKILL` = pasta desta skill.
 ## Som
 - **Beat contínuo** (`assets/beat.wav`) a -15 dB sob a voz, sem silêncio nenhum, fade de 0,3 s na entrada e 1,2 s no fim.
 - **Som em todo corte**: troca de layout = `whoosh-fast-soft`; jump cut sem outro som perto = `swish-soft`. Elemento entrando = `pop-small-in` (item de lista) ou `pop-medium-in` (cartão). Marca-texto = `writing-marker-tick`. Número gigante = `impact-medium-firm`. Carimbo = `impact-heavy-soft`. "Problema" = `notification-error-soft`. CTA: `pop-large-bubble` no coração, `click-button-medium` no Seguir.
+- **Voz sem abafar** (30/11/2026: a 1ª versão saiu abafada): o `denoise.py` mede o piso e usa a limpeza mais leve que resolve (sala quieta = só highpass + afftdn leve, sem lowpass) e avisa se a voz perdeu mais de 2 dB de agudo. No mix, a voz leva presença leve (`VOZ_EQ`: +2 dB em 3,5 kHz, +1,5 dB acima de 9 kHz) e o beat abre espaço (-3 dB em 300 Hz e 3 kHz). Conferir comparando com o áudio bruto antes de entregar.
 - Ganho = `under_voiceover_db - 6` + ajuste por som (tabela `AJUSTE` no mix). Mix mono → estéreo, normalizar para -14 LUFS, `alimiter=limit=0.85`, AAC 192k.
 
 ## Armadilhas

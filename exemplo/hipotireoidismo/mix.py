@@ -8,6 +8,7 @@ SKILL = os.environ.get("MK_SKILL") or (_cima if os.path.exists(os.path.join(_cim
 K = os.path.join(SKILL, "assets", "sfx")
 MUS = os.path.join(SKILL, "assets", "beat.wav")
 TAKE = "hipotireoidismo"
+VOZ_EQ = "equalizer=f=3500:t=q:w=1:g=2,treble=g=1.5:f=9000"   # presença leve para a voz passar por cima do beat
 _d = json.load(open(K + "/sounds.json", encoding="utf-8")); S = {x["id"]: x for x in (_d["sounds"] if isinstance(_d, dict) else _d)}
 BND = json.load(open(B + "/bounds.json"))[TAKE]
 ev = json.load(open(B + "/eventos.json")); TOT = ev["total"]; EV = ev["eventos"]
@@ -18,7 +19,7 @@ for i, (a, b) in enumerate(BND):
     fc.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=mono,atrim=0:{d:.4f},apad=whole_dur={d:.4f},asetpts=N/SR/TB,"
               f"afade=t=in:d=0.008,afade=t=out:st={max(0, d - 0.008):.4f}:d=0.008[v{i}]")
     vl.append(f"[v{i}]")
-fc.append("".join(vl) + f"concat=n={len(vl)}:v=0:a=1,apad=whole_dur={TOT:.4f},atrim=0:{TOT:.4f}[voz]")
+fc.append("".join(vl) + f"concat=n={len(vl)}:v=0:a=1,{VOZ_EQ},apad=whole_dur={TOT:.4f},atrim=0:{TOT:.4f}[voz]")
 n = len(BND); lab = []
 AJUSTE = {"swish-soft": -5, "whoosh-fast-soft": -3, "pop-small-in": -2, "writing-marker-tick": 0, "impact-heavy-soft": -1,
           "impact-medium-firm": 0, "notification-error-soft": -4, "pop-large-bubble": 0, "click-button-medium": 0}
@@ -29,7 +30,7 @@ for j, (t, sid) in enumerate(EV):
     fc.append(f"[{n + j}:a]aformat=channel_layouts=mono,volume={g}dB,adelay={ms},apad=whole_dur={TOT:.3f},atrim=0:{TOT:.3f}[s{j}]")
     lab.append(f"[s{j}]")
 inp += ["-stream_loop", "3", "-i", MUS]; mi = n + len(EV)
-fc.append(f"[{mi}:a]aformat=channel_layouts=mono,volume=-15dB,atrim=0:{TOT:.3f},afade=t=in:d=0.3,afade=t=out:st={TOT - 1.2:.2f}:d=1.2[mus]")
+fc.append(f"[{mi}:a]aformat=channel_layouts=mono,volume=-15dB,equalizer=f=300:t=q:w=1:g=-3,equalizer=f=3000:t=q:w=1.5:g=-3,atrim=0:{TOT:.3f},afade=t=in:d=0.3,afade=t=out:st={TOT - 1.2:.2f}:d=1.2[mus]")
 lab.append("[mus]")
 fc.append("[voz]" + "".join(lab) + f"amix=inputs={len(lab) + 1}:normalize=0:duration=first,pan=stereo|c0=c0|c1=c0[mix]")
 subprocess.check_call(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(fc), "-map", "[mix]", "-c:a", "pcm_s16le", "-ar", "48000", B + "/mix_raw.wav"])
