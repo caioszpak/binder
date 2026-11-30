@@ -1,0 +1,1573 @@
+{
+ "$schema": "./sounds.schema.json",
+ "name": "SFX Kit",
+ "version": "1.0.0",
+ "description": "320 original sound effects for videos, animations and interfaces, with the data an AI tool needs to choose, place and mix each one.",
+ "homepage": "https://github.com/wyzowl/sfx-kit",
+ "license": "CC0-1.0",
+ "credit": "Not required. If you'd like to: \"SFX Kit by Wyzowl\" (https://github.com/wyzowl/sfx-kit).",
+ "format": {
+  "container": "wav",
+  "encoding": "pcm_s24le",
+  "sample_rate": 48000,
+  "bit_depth": 24
+ },
+ "how_to_use": {
+  "find": "GUIDE.md lists common on-screen moments with sounds made for them. A sound's use_for, avoid_for and tags say what it suits; its variant how it differs from its siblings (softer or harder, lighter or heavier, shorter or longer); fits_seconds the length of moment it fits.",
+  "place": "Start every sound at (the moment it should meet) − sync.at. sync.at already points at the part of the sound that should meet the moment (the hit, the start of a gesture, a sequence's first event even when a later one is louder, the till's bell), so this one rule holds for every sound. sync.meets says what kind of moment that is (instant, action-start, move-peak, arrival or release) and sync.how says it in words; where it says to start a sound with an action, its sync point (where it becomes audible) meets the action's first frame. If you change a sound's rate, divide its times by the rate. If a start falls before 0, start at 0 and trim that much off the sound's beginning.",
+  "fit": "span_seconds is the length of moment a sound fits at rate 1, so the rate that fits a moment exactly is span_seconds ÷ its length, within adapt.rate (fits_seconds is that range; a whoosh has no span, and its fits_seconds are the lengths of move it suits). A sound that runs with an action can lose its end, and a build that ends on its sync point its start; to drop a later part, cut just before its time in parts. Trims are in the file's own seconds (after a rate change, a trim of t is t ÷ rate on the timeline). The files start and end on silence, so a cut part-way through a sound needs a short fade (10 to 50 ms, or 300 ms or more for a long tail).",
+  "levels": "Gains are relative to each file as it is (0 dB). Every file sits on one loudness scale (level.lufs is its loudest 150 ms), so the sounds are level with each other as they are, and a category's intensities differ in level on purpose. At 0 dB a medium effect's loudest moment is about −20.5 LUFS, a few dB under a voiceover mixed to about −16 LUFS integrated. under_voiceover_db is how far a sound comes down wherever its body (timing.onset to timing.body_end) overlaps speech, for the voice to stay clear over it. A sound whose avoid_for starts 'On top of speech' masks or competes with a voice even when it's lowered.",
+  "tuning": "The tuned sounds are in C major, so they agree with each other: most only on its pentatonic notes (tuning: C major pentatonic), which also sit with music in G or F major, or in A, E or D minor. Sounds with adapt.rate [1, 1] keep their rate: the tuned ones, and a few whose pitch must stay true."
+ },
+ "loudness": {
+  "measure": "level.lufs is the loudest 150 ms of the sound, K-weighted (ITU-R BS.1770), in LUFS. Mono sounds are measured as if played on both speakers.",
+  "tiers": "Each category sets the levels of its intensities on this one scale, so soft and hard stay apart and categories sit together. Bass-heavy sounds feel louder than they measure: the scale weighs low frequencies lightly.",
+  "true_peak_ceiling_dbtp": -3
+ },
+ "categories": [
+  {
+   "id": "whooshes",
+   "title": "Whooshes",
+   "description": "Movement, sliding, flying and transitions",
+   "folder": "sounds/whooshes",
+   "count": 9,
+   "dimensions": {
+    "speed": [
+     "fast",
+     "medium",
+     "slow"
+    ],
+    "intensity": [
+     "soft",
+     "medium",
+     "hard"
+    ]
+   }
+  },
+  {
+   "id": "swishes-and-zips",
+   "title": "Swishes and zips",
+   "description": "Quick, sharp movement: flicks, cuts, and things zipping in or out",
+   "folder": "sounds/swishes-and-zips",
+   "count": 9,
+   "dimensions": {
+    "kind": [
+     "swish",
+     "zip-in",
+     "zip-out"
+    ],
+    "intensity": [
+     "soft",
+     "medium",
+     "hard"
+    ]
+   },
+   "labels": {
+    "swish": "Swish",
+    "zip-in": "Zip in",
+    "zip-out": "Zip out"
+   }
+  },
+  {
+   "id": "swipes",
+   "title": "Swipes",
+   "description": "Fingers swiping across screens: app demos, cards and carousels",
+   "folder": "sounds/swipes",
+   "count": 6,
+   "dimensions": {
+    "speed": [
+     "fast",
+     "medium",
+     "slow"
+    ],
+    "intensity": [
+     "soft",
+     "firm"
+    ]
+   }
+  },
+  {
+   "id": "reverse-whooshes",
+   "title": "Reverse whooshes",
+   "description": "Air drawn in to a sudden stop: things collapsing into a point, and the build into a cut",
+   "folder": "sounds/reverse-whooshes",
+   "count": 6,
+   "dimensions": {
+    "length": [
+     "short",
+     "medium",
+     "long"
+    ],
+    "intensity": [
+     "soft",
+     "strong"
+    ]
+   }
+  },
+  {
+   "id": "risers-and-fallers",
+   "title": "Risers and fallers",
+   "description": "Building anticipation before a reveal, and things descending or leaving",
+   "folder": "sounds/risers-and-fallers",
+   "count": 12,
+   "dimensions": {
+    "direction": [
+     "rise",
+     "fall"
+    ],
+    "length": [
+     "1s",
+     "2s",
+     "4s"
+    ],
+    "intensity": [
+     "soft",
+     "strong"
+    ]
+   },
+   "labels": {
+    "rise": "Rise",
+    "fall": "Fall",
+    "1s": "1 second",
+    "2s": "2 seconds",
+    "4s": "4 seconds"
+   }
+  },
+  {
+   "id": "bounce-spin-zoom",
+   "title": "Bounce, spin and zoom",
+   "description": "Bouncing, springing, spinning and zooming",
+   "folder": "sounds/bounce-spin-zoom",
+   "count": 5,
+   "dimensions": {
+    "item": [
+     "bounce",
+     "spring",
+     "spin",
+     "zoom-in",
+     "zoom-out"
+    ]
+   },
+   "labels": {
+    "zoom-in": "Zoom in",
+    "zoom-out": "Zoom out"
+   }
+  },
+  {
+   "id": "impacts",
+   "title": "Impacts",
+   "description": "Objects landing, colliding and hitting",
+   "folder": "sounds/impacts",
+   "count": 12,
+   "dimensions": {
+    "weight": [
+     "light",
+     "medium",
+     "heavy",
+     "deep"
+    ],
+    "surface": [
+     "soft",
+     "firm",
+     "hard"
+    ]
+   }
+  },
+  {
+   "id": "cinematic-hits",
+   "title": "Cinematic hits",
+   "description": "Big, bass-heavy hits for title slams, trailer beats and dramatic moments",
+   "folder": "sounds/cinematic-hits",
+   "count": 8,
+   "dimensions": {
+    "kind": [
+     "drum",
+     "slam",
+     "metal",
+     "thunder"
+    ],
+    "intensity": [
+     "big",
+     "massive"
+    ]
+   }
+  },
+  {
+   "id": "booms-and-bass",
+   "title": "Booms and bass",
+   "description": "Deep booms and drops, sub drops, 808s and rumbles, for big reveals, title cards and scene changes",
+   "folder": "sounds/booms-and-bass",
+   "count": 15,
+   "dimensions": {
+    "kind": [
+     "hit",
+     "drop"
+    ],
+    "intensity": [
+     "soft",
+     "medium",
+     "strong"
+    ],
+    "bass": [
+     "sub-drop",
+     "808",
+     "rumble"
+    ],
+    "length": [
+     "short",
+     "medium",
+     "long"
+    ]
+   },
+   "labels": {
+    "808": "808-style bass",
+    "sub-drop": "Sub drop",
+    "rumble": "Rumble"
+   }
+  },
+  {
+   "id": "pops",
+   "title": "Pops",
+   "description": "Elements appearing, scaling and popping into view",
+   "folder": "sounds/pops",
+   "count": 9,
+   "dimensions": {
+    "size": [
+     "small",
+     "medium",
+     "large"
+    ],
+    "kind": [
+     "in",
+     "bubble",
+     "out"
+    ]
+   },
+   "labels": {
+    "in": "Pop in",
+    "bubble": "Bubble",
+    "out": "Pop out"
+   }
+  },
+  {
+   "id": "appear-and-vanish",
+   "title": "Appear and vanish",
+   "description": "Things vanishing in a puff, dissolving, materialising, flipping over and bursting",
+   "folder": "sounds/appear-and-vanish",
+   "count": 6,
+   "dimensions": {
+    "item": [
+     "poof",
+     "dissolve",
+     "materialise",
+     "flip-quick",
+     "flip-slow",
+     "burst"
+    ]
+   },
+   "labels": {
+    "flip-quick": "Quick flip",
+    "flip-slow": "Slow flip"
+   }
+  },
+  {
+   "id": "shape-changes",
+   "title": "Shape changes",
+   "description": "Shapes and icons growing, shrinking, morphing, stretching, inflating and filling",
+   "folder": "sounds/shape-changes",
+   "count": 8,
+   "dimensions": {
+    "item": [
+     "grow",
+     "shrink",
+     "morph",
+     "stretch",
+     "inflate",
+     "deflate",
+     "fill",
+     "empty"
+    ]
+   }
+  },
+  {
+   "id": "interface",
+   "title": "Interface",
+   "description": "Clicks, taps, toggles and switches, snaps, clips, claps and hovers",
+   "folder": "sounds/interface",
+   "count": 36,
+   "dimensions": {
+    "kind": [
+     "tap",
+     "button",
+     "toggle",
+     "mouse",
+     "hover",
+     "toggle-on",
+     "toggle-off",
+     "latch",
+     "rocker",
+     "snap",
+     "clip",
+     "clap"
+    ],
+    "intensity": [
+     "soft",
+     "medium",
+     "firm"
+    ]
+   },
+   "labels": {
+    "toggle-on": "Toggle on",
+    "toggle-off": "Toggle off"
+   }
+  },
+  {
+   "id": "keyboard",
+   "title": "Keyboard",
+   "description": "Typing, keypresses and text entry",
+   "folder": "sounds/keyboard",
+   "count": 15,
+   "dimensions": {
+    "key": [
+     "letter",
+     "space",
+     "return"
+    ],
+    "intensity": [
+     "soft",
+     "medium",
+     "firm"
+    ],
+    "pace": [
+     "steady",
+     "quick"
+    ],
+    "length": [
+     "short",
+     "medium",
+     "long"
+    ]
+   },
+   "labels": {
+    "letter": "Letter key",
+    "space": "Space bar",
+    "return": "Return key",
+    "steady": "Steady typing",
+    "quick": "Quick typing"
+   }
+  },
+  {
+   "id": "writing-and-drawing",
+   "title": "Writing and drawing",
+   "description": "Pens, pencils, markers and chalk: writing, drawing and ticking, erasing and highlighting",
+   "folder": "sounds/writing-and-drawing",
+   "count": 16,
+   "dimensions": {
+    "tool": [
+     "pen",
+     "pencil",
+     "marker",
+     "chalk"
+    ],
+    "action": [
+     "write",
+     "draw",
+     "tick"
+    ],
+    "extra": [
+     "eraser",
+     "wipe",
+     "scribble",
+     "highlighter"
+    ]
+   },
+   "labels": {
+    "marker": "Whiteboard marker",
+    "wipe": "Whiteboard wipe"
+   }
+  },
+  {
+   "id": "phone",
+   "title": "Phone",
+   "description": "Phones vibrating, ringing and dialling",
+   "folder": "sounds/phone",
+   "count": 5,
+   "dimensions": {
+    "item": [
+     "vibrate-table",
+     "vibrate-hand",
+     "ring-modern",
+     "ring-classic",
+     "keypad"
+    ]
+   },
+   "labels": {
+    "vibrate-table": "Vibrating on a table",
+    "vibrate-hand": "Vibrating in the hand",
+    "ring-modern": "Ringtone",
+    "ring-classic": "Classic ring",
+    "keypad": "Keypad tones"
+   }
+  },
+  {
+   "id": "mechanical",
+   "title": "Mechanical",
+   "description": "Locks, latches, switches, shutters and other mechanisms",
+   "folder": "sounds/mechanical",
+   "count": 12,
+   "dimensions": {
+    "mechanism": [
+     "latch",
+     "lock",
+     "switch",
+     "shutter",
+     "ratchet",
+     "slider"
+    ],
+    "weight": [
+     "light",
+     "heavy"
+    ]
+   }
+  },
+  {
+   "id": "foley",
+   "title": "Foley",
+   "description": "Paper, card, fabric, plastic, glass and wood being handled",
+   "folder": "sounds/foley",
+   "count": 12,
+   "dimensions": {
+    "material": [
+     "paper",
+     "card",
+     "fabric",
+     "plastic",
+     "glass",
+     "wood"
+    ],
+    "action": [
+     "touch",
+     "slide"
+    ]
+   }
+  },
+  {
+   "id": "everyday-props",
+   "title": "Everyday props",
+   "description": "Pages, books, scissors, tape, boxes, zips, bells and water",
+   "folder": "sounds/everyday-props",
+   "count": 10,
+   "dimensions": {
+    "item": [
+     "page-turn",
+     "book-close",
+     "scissors",
+     "tape",
+     "box-open",
+     "zip",
+     "shop-bell",
+     "doorbell",
+     "splash",
+     "drip"
+    ]
+   },
+   "labels": {
+    "page-turn": "Page turn",
+    "book-close": "Book closing",
+    "tape": "Tape",
+    "box-open": "Box opening",
+    "zip": "Zip",
+    "shop-bell": "Shop door bell",
+    "splash": "Splash",
+    "drip": "Drips"
+   }
+  },
+  {
+   "id": "notifications",
+   "title": "Notifications",
+   "description": "Success and failure, errors, alerts, messages and attention",
+   "folder": "sounds/notifications",
+   "count": 28,
+   "dimensions": {
+    "kind": [
+     "success",
+     "error",
+     "alert",
+     "message-in",
+     "message-out",
+     "attention"
+    ],
+    "intensity": [
+     "soft",
+     "clear"
+    ],
+    "outcome": [
+     "success",
+     "failure"
+    ],
+    "style": [
+     "chime",
+     "sparkle",
+     "fanfare",
+     "pluck",
+     "bubble",
+     "ding-ding",
+     "flourish",
+     "warm",
+     "fall",
+     "knock",
+     "thud",
+     "minor",
+     "wobble",
+     "deflate",
+     "low"
+    ]
+   },
+   "labels": {
+    "message-in": "Message in",
+    "message-out": "Message out",
+    "ding-ding": "Ding-ding"
+   }
+  },
+  {
+   "id": "tones",
+   "title": "Tones",
+   "description": "Single notes: a ding for highlights, and steps that rise as text or list items appear",
+   "folder": "sounds/tones",
+   "count": 8,
+   "dimensions": {
+    "kind": [
+     "ding",
+     "step"
+    ],
+    "pitch": [
+     "low",
+     "mid",
+     "high"
+    ],
+    "step": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ]
+   },
+   "labels": {
+    "ding": "Ding",
+    "step": "Step",
+    "low": "Low",
+    "mid": "Middle",
+    "high": "High"
+   }
+  },
+  {
+   "id": "shimmers",
+   "title": "Shimmers",
+   "description": "Highlights, sparkles and positive reveals",
+   "folder": "sounds/shimmers",
+   "count": 9,
+   "dimensions": {
+    "length": [
+     "short",
+     "medium",
+     "long"
+    ],
+    "character": [
+     "soft",
+     "bright",
+     "sparkle"
+    ]
+   }
+  },
+  {
+   "id": "logo-stings",
+   "title": "Logo stings",
+   "description": "Short signatures for logo reveals, end cards and title moments",
+   "folder": "sounds/logo-stings",
+   "count": 14,
+   "dimensions": {
+    "character": [
+     "warm",
+     "bright",
+     "bold",
+     "minimal",
+     "playful",
+     "tech",
+     "airy"
+    ],
+    "length": [
+     "short",
+     "long"
+    ]
+   }
+  },
+  {
+   "id": "celebration",
+   "title": "Celebration",
+   "description": "Applause, party poppers, confetti and fireworks",
+   "folder": "sounds/celebration",
+   "count": 5,
+   "dimensions": {
+    "item": [
+     "applause-small",
+     "applause-big",
+     "popper",
+     "confetti",
+     "fireworks"
+    ]
+   },
+   "labels": {
+    "applause-small": "Applause, a few people",
+    "applause-big": "Applause, a crowd",
+    "popper": "Party popper"
+   }
+  },
+  {
+   "id": "time",
+   "title": "Time",
+   "description": "Clocks ticking, alarms, timers, stopwatches and countdowns",
+   "folder": "sounds/time",
+   "count": 6,
+   "dimensions": {
+    "item": [
+     "clock",
+     "clock-fast",
+     "alarm",
+     "timer",
+     "stopwatch",
+     "countdown"
+    ]
+   },
+   "labels": {
+    "clock": "Clock ticking",
+    "clock-fast": "Fast ticking",
+    "alarm": "Alarm clock",
+    "timer": "Timer done",
+    "countdown": "3-2-1 countdown"
+   }
+  },
+  {
+   "id": "money",
+   "title": "Money",
+   "description": "Coins, a till, paying by card and counting notes",
+   "folder": "sounds/money",
+   "count": 7,
+   "dimensions": {
+    "item": [
+     "coin-drop",
+     "coins-pour",
+     "coin-spin",
+     "coin-stack",
+     "register",
+     "card-tap",
+     "notes"
+    ]
+   },
+   "labels": {
+    "coin-drop": "Coin drop",
+    "coins-pour": "Coins pour",
+    "coin-spin": "Coin spin",
+    "coin-stack": "Coins stacking",
+    "register": "Cash register",
+    "card-tap": "Card tap",
+    "notes": "Counting notes"
+   }
+  },
+  {
+   "id": "digital",
+   "title": "Digital",
+   "description": "Scanning, processing, glitches, static and data security",
+   "folder": "sounds/digital",
+   "count": 20,
+   "dimensions": {
+    "kind": [
+     "scan",
+     "process",
+     "glitch",
+     "blip"
+    ],
+    "intensity": [
+     "subtle",
+     "clear"
+    ],
+    "effect": [
+     "static",
+     "radio",
+     "interference",
+     "signal-drop",
+     "corrupt",
+     "scramble",
+     "hacker",
+     "denied",
+     "breach",
+     "decrypt",
+     "power-up",
+     "power-down"
+    ]
+   },
+   "labels": {
+    "power-up": "Power up",
+    "power-down": "Power down",
+    "static": "TV static",
+    "radio": "Radio tuning",
+    "signal-drop": "Signal drop",
+    "corrupt": "Data corrupt",
+    "hacker": "Hacker chatter",
+    "denied": "Access denied",
+    "breach": "Security breach"
+   }
+  },
+  {
+   "id": "data",
+   "title": "Data",
+   "description": "Count-ups, progress, bars, charts and numbers landing",
+   "folder": "sounds/data",
+   "count": 12,
+   "dimensions": {
+    "item": [
+     "tick",
+     "countup",
+     "decrease",
+     "progress",
+     "bar",
+     "chart",
+     "land"
+    ],
+    "length": [
+     "short",
+     "medium",
+     "long"
+    ]
+   },
+   "labels": {
+    "tick": "Count tick",
+    "countup": "Count-up",
+    "decrease": "Count-down",
+    "progress": "Progress fill",
+    "bar": "Bar grows",
+    "chart": "Chart reveal",
+    "land": "Number lands"
+   }
+  }
+ ],
+ "sounds": [
+  {
+   "id": "whoosh-fast-soft",
+   "name": "Whoosh, fast and soft",
+   "category": "whooshes",
+   "file": "sounds/whooshes/whoosh-fast-soft.wav",
+   "variant": {
+    "speed": "fast",
+    "intensity": "soft"
+   },
+   "description": "A quick, gentle puff of air with a soft edge and no weight.",
+   "use_for": [
+    "Small icons or text sliding in",
+    "A line of text changing",
+    "Tooltips, chips and small UI panels moving",
+    "List items arriving one after another (at a lower gain)"
+   ],
+   "avoid_for": [
+    "Heavy objects",
+    "Big scene changes"
+   ],
+   "tags": [
+    "whoosh",
+    "swish",
+    "transition",
+    "movement",
+    "air",
+    "natural",
+    "quick",
+    "subtle"
+   ],
+   "duration": 0.25,
+   "channels": 2,
+   "sync": {
+    "at": 0.099,
+    "meets": "move-peak",
+    "how": "Ease-in-out: put the sync point at the middle of the move. Ease-out (fast start, slowing to a stop): about a quarter of the way in. Ease-in (slow start, fast exit): about three quarters of the way in."
+   },
+   "timing": {
+    "audible_start": 0.011,
+    "onset": 0.048,
+    "peak": 0.099,
+    "body_end": 0.178,
+    "audible_end": 0.238
+   },
+   "fits_seconds": [
+    0.12,
+    0.44
+   ],
+   "level": {
+    "lufs": -24,
+    "true_peak_dbtp": -13.5,
+    "tier": "soft"
+   },
+   "under_voiceover_db": -2,
+   "adapt": {
+    "rate": [
+     0.85,
+     1.2
+    ],
+    "notes": "To fit a move up to about 15% shorter or 20% longer, play it faster or slower (its pitch moves with it); beyond that, use the next speed. Adjust level with gain, but for a clearly softer or harder sound use the other intensity rather than a big gain change."
+   },
+   "pairs_with": [
+    {
+     "category": "impacts",
+     "how": "Something landing: the whoosh on the move (its sync point at the move's fastest point) and the impact on the frame it lands. A whoosh that suits the move's length dies away just before the landing; use one a step softer than the impact."
+    },
+    {
+     "category": "pops",
+     "how": "Something arriving and appearing: the whoosh during the move, the pop as it lands, at a lower gain than the whoosh."
+    },
+    {
+     "category": "shimmers",
+     "how": "A reveal: the whoosh into the reveal, the shimmer starting at the whoosh's sync point."
+    }
+   ],
+   "character": "warm, airy",
+   "sha256": "ecc83a9cab2342eba9fa71dc321776156ffefbdcda2c672298fda385a4e0a103"
+  },
+  {
+   "id": "swish-soft",
+   "name": "Swish, soft",
+   "category": "swishes-and-zips",
+   "file": "sounds/swishes-and-zips/swish-soft.wav",
+   "variant": {
+    "kind": "swish",
+    "intensity": "soft"
+   },
+   "description": "A soft, thin swish: something light flicked past.",
+   "use_for": [
+    "Text, icons or arrows flicked into place",
+    "Quick cuts, wipes and whip transitions",
+    "A line or pointer sweeping across"
+   ],
+   "avoid_for": [
+    "Big, heavy moves (use a whoosh)"
+   ],
+   "tags": [
+    "swish",
+    "movement",
+    "air",
+    "quick",
+    "soft",
+    "natural"
+   ],
+   "duration": 0.223,
+   "channels": 2,
+   "sync": {
+    "at": 0.085,
+    "meets": "move-peak",
+    "how": "Put the sync point where the move is fastest: the middle of an ease-in-out move."
+   },
+   "timing": {
+    "audible_start": 0.001,
+    "onset": 0.022,
+    "peak": 0.085,
+    "body_end": 0.149,
+    "audible_end": 0.21
+   },
+   "level": {
+    "lufs": -24,
+    "true_peak_dbtp": -13.4,
+    "tier": "soft"
+   },
+   "under_voiceover_db": -2,
+   "adapt": {
+    "rate": [
+     0.85,
+     1.2
+    ],
+    "notes": "To fit a quicker or slower move, change the rate a little (its pitch moves with it); for a much longer move, use a whoosh."
+   },
+   "pairs_with": [
+    {
+     "category": "pops",
+     "how": "Something flicked in and appearing: the swish, then a small pop as it lands."
+    }
+   ],
+   "character": "soft, thin and quick",
+   "sha256": "c18c581c43ac848b10c946e2a3c402b79370d99b057c2399b832d39f9d9236ab"
+  },
+  {
+   "id": "swipe-fast-soft",
+   "name": "Swipe, fast and soft",
+   "category": "swipes",
+   "file": "sounds/swipes/swipe-fast-soft.wav",
+   "variant": {
+    "speed": "fast",
+    "intensity": "soft"
+   },
+   "description": "A light, quick flick of a fingertip across a screen.",
+   "use_for": [
+    "Swiping between screens or photos",
+    "Dismissing a card or notification",
+    "Flicking through a carousel"
+   ],
+   "avoid_for": [
+    "Objects flying through the air (use a whoosh or swish)",
+    "Moments that need to cut through music (use firm)"
+   ],
+   "tags": [
+    "swipe",
+    "ui",
+    "touch",
+    "screen",
+    "finger",
+    "glass",
+    "fast",
+    "soft",
+    "natural"
+   ],
+   "duration": 0.206,
+   "channels": 1,
+   "sync": {
+    "at": 0,
+    "meets": "action-start",
+    "how": "Start it as the finger starts to move; the hiss is quickest early on, like a flick, and stops as the finger lifts."
+   },
+   "timing": {
+    "audible_start": 0,
+    "onset": 0,
+    "peak": 0.046,
+    "body_end": 0.165,
+    "audible_end": 0.196
+   },
+   "span_seconds": 0.165,
+   "fits_seconds": [
+    0.14,
+    0.19
+   ],
+   "level": {
+    "lufs": -27,
+    "true_peak_dbtp": -17.8,
+    "tier": "soft"
+   },
+   "under_voiceover_db": -1,
+   "adapt": {
+    "rate": [
+     0.85,
+     1.2
+    ],
+    "notes": "Pick the nearest speed, then change the rate a little to match the gesture."
+   },
+   "pairs_with": [
+    {
+     "category": "whooshes",
+     "how": "A screen sliding away after the swipe: the swipe as the finger moves, then a soft fast whoosh on the screen's move."
+    },
+    {
+     "category": "interface",
+     "how": "Swiping and then tapping: the swipe, a short gap, then a tap."
+    }
+   ],
+   "character": "soft, fingertip on glass",
+   "sha256": "aeafbf705dd62cd55d55b3a99e14bf508d09cbd244b004da0c40d3f9bf8377a8"
+  },
+  {
+   "id": "impact-heavy-soft",
+   "name": "Impact, heavy, on a soft surface",
+   "category": "impacts",
+   "file": "sounds/impacts/impact-heavy-soft.wav",
+   "variant": {
+    "weight": "heavy",
+    "surface": "soft"
+   },
+   "description": "A heavy, muffled thump: weight landing on something soft.",
+   "use_for": [
+    "Big elements landing",
+    "A product or device set down with weight",
+    "Section openers and emphatic beats",
+    "Gentle, friendly landings"
+   ],
+   "avoid_for": [
+    "Small elements",
+    "Moments that need a crisp edge"
+   ],
+   "tags": [
+    "impact",
+    "hit",
+    "land",
+    "drop",
+    "thud",
+    "heavy",
+    "natural"
+   ],
+   "duration": 0.32,
+   "channels": 1,
+   "sync": {
+    "at": 0.018,
+    "meets": "instant",
+    "how": "Put the sync point (the moment of contact) exactly where the thing lands: usually the last frame of its move, or the first frame it's at rest."
+   },
+   "timing": {
+    "audible_start": 0,
+    "onset": 0,
+    "peak": 0.018,
+    "body_end": 0.117,
+    "audible_end": 0.252
+   },
+   "level": {
+    "lufs": -19,
+    "true_peak_dbtp": -8.1,
+    "tier": "heavy"
+   },
+   "under_voiceover_db": -4,
+   "adapt": {
+    "rate": [
+     0.92,
+     1.1
+    ],
+    "notes": "Small rate changes only: faster sounds lighter and slower heavier, so for a different weight use the next weight instead."
+   },
+   "pairs_with": [
+    {
+     "category": "whooshes",
+     "how": "A move into a landing: the whoosh on the move (its sync point at the move's fastest point), the impact on the frame it lands. Use a whoosh one step softer than the impact."
+    },
+    {
+     "category": "pops",
+     "how": "Something landing and appearing: the impact for the weight, a small pop on top at about −6 dB."
+    }
+   ],
+   "character": "deep, muffled",
+   "sha256": "7e2d91a2ebccc3be2d82f5293ec442c8490548e0823c22f73eddaa43f74b8076"
+  },
+  {
+   "id": "impact-light-soft",
+   "name": "Impact, light, on a soft surface",
+   "category": "impacts",
+   "file": "sounds/impacts/impact-light-soft.wav",
+   "variant": {
+    "weight": "light",
+    "surface": "soft"
+   },
+   "description": "A light, muffled landing: something small dropping onto a cushion.",
+   "use_for": [
+    "Small elements landing or snapping into place",
+    "Icons dropping into a grid",
+    "Labels and tags settling",
+    "Gentle, friendly landings"
+   ],
+   "avoid_for": [
+    "Big, heavy moves",
+    "Moments that need a crisp edge"
+   ],
+   "tags": [
+    "impact",
+    "hit",
+    "land",
+    "drop",
+    "thud",
+    "light",
+    "natural"
+   ],
+   "duration": 0.166,
+   "channels": 1,
+   "sync": {
+    "at": 0.012,
+    "meets": "instant",
+    "how": "Put the sync point (the moment of contact) exactly where the thing lands: usually the last frame of its move, or the first frame it's at rest."
+   },
+   "timing": {
+    "audible_start": 0,
+    "onset": 0,
+    "peak": 0.012,
+    "body_end": 0.08,
+    "audible_end": 0.144
+   },
+   "level": {
+    "lufs": -25,
+    "true_peak_dbtp": -11.3,
+    "tier": "light"
+   },
+   "under_voiceover_db": -2,
+   "adapt": {
+    "rate": [
+     0.92,
+     1.1
+    ],
+    "notes": "Small rate changes only: faster sounds lighter and slower heavier, so for a different weight use the next weight instead."
+   },
+   "pairs_with": [
+    {
+     "category": "whooshes",
+     "how": "A move into a landing: the whoosh on the move (its sync point at the move's fastest point), the impact on the frame it lands. Use a whoosh one step softer than the impact."
+    },
+    {
+     "category": "pops",
+     "how": "Something landing and appearing: the impact for the weight, a small pop on top at about −6 dB."
+    }
+   ],
+   "character": "deep, muffled",
+   "sha256": "45d0e503454aec241115f05482115d412d15d6d74d6c658a0193a78611382a94"
+  },
+  {
+   "id": "impact-medium-firm",
+   "name": "Impact, medium, on a firm surface",
+   "category": "impacts",
+   "file": "sounds/impacts/impact-medium-firm.wav",
+   "variant": {
+    "weight": "medium",
+    "surface": "firm"
+   },
+   "description": "A solid knock: a medium-sized object landing on wood.",
+   "use_for": [
+    "Cards and panels landing",
+    "Objects dropping into frame",
+    "A title setting into place",
+    "Natural, everyday landings"
+   ],
+   "avoid_for": [
+    "Tiny details"
+   ],
+   "tags": [
+    "impact",
+    "hit",
+    "land",
+    "drop",
+    "knock",
+    "medium",
+    "natural"
+   ],
+   "duration": 0.175,
+   "channels": 1,
+   "sync": {
+    "at": 0.012,
+    "meets": "instant",
+    "how": "Put the sync point (the moment of contact) exactly where the thing lands: usually the last frame of its move, or the first frame it's at rest."
+   },
+   "timing": {
+    "audible_start": 0,
+    "onset": 0,
+    "peak": 0.012,
+    "body_end": 0.082,
+    "audible_end": 0.141
+   },
+   "level": {
+    "lufs": -22,
+    "true_peak_dbtp": -8.7,
+    "tier": "medium"
+   },
+   "under_voiceover_db": -3,
+   "adapt": {
+    "rate": [
+     0.92,
+     1.1
+    ],
+    "notes": "Small rate changes only: faster sounds lighter and slower heavier, so for a different weight use the next weight instead."
+   },
+   "pairs_with": [
+    {
+     "category": "whooshes",
+     "how": "A move into a landing: the whoosh on the move (its sync point at the move's fastest point), the impact on the frame it lands. Use a whoosh one step softer than the impact."
+    },
+    {
+     "category": "pops",
+     "how": "Something landing and appearing: the impact for the weight, a small pop on top at about −6 dB."
+    }
+   ],
+   "character": "deep, woody",
+   "sha256": "23666447a7ece5c661abe9fa2fdcd70d08a937612d88e7916cafddc5800ebeee"
+  },
+  {
+   "id": "pop-large-bubble",
+   "name": "Bubble pop, large",
+   "category": "pops",
+   "file": "sounds/pops/pop-large-bubble.wav",
+   "variant": {
+    "size": "large",
+    "kind": "bubble"
+   },
+   "description": "A deep, round bubble bloop.",
+   "use_for": [
+    "Playful appear moments",
+    "Chat bubbles and messages appearing",
+    "Light, friendly reveals",
+    "Big shapes and panels"
+   ],
+   "avoid_for": [
+    "Serious or corporate moments",
+    "Tiny details"
+   ],
+   "tags": [
+    "pop",
+    "bubble",
+    "large",
+    "natural"
+   ],
+   "duration": 0.208,
+   "channels": 1,
+   "sync": {
+    "at": 0.011,
+    "meets": "instant",
+    "how": "Put the sync point where the element reaches full size (pop in, bubble) or where it vanishes (pop out). For a scale-up with overshoot, the sync point at the peak of the overshoot."
+   },
+   "timing": {
+    "audible_start": 0,
+    "onset": 0,
+    "peak": 0.011,
+    "body_end": 0.123,
+    "audible_end": 0.196
+   },
+   "level": {
+    "lufs": -20,
+    "true_peak_dbtp": -10.7,
+    "tier": "large"
+   },
+   "under_voiceover_db": -2,
+   "adapt": {
+    "rate": [
+     0.85,
+     1.25
+    ],
+    "notes": "Rate changes shift the pitch: a little faster for a smaller element, a little slower for a bigger one."
+   },
+   "pairs_with": [
+    {
+     "category": "whooshes",
+     "how": "Something flying in and appearing: the whoosh during the move, the pop at its end, about 3 dB under the whoosh."
+    },
+    {
+     "category": "notifications",
+     "how": "A message or badge appearing: the pop as it appears, the notification tone right after (40–80 ms)."
+    }
+   ],
+   "character": "low, watery",
+   "sha256": "56f506f676c31359741540589958aab20151f947f5be1e76fe054e28d5bff38e"
+  },
+  {
+   "id": "pop-medium-in",
+   "name": "Pop in, medium",
+   "category": "pops",
+   "file": "sounds/pops/pop-medium-in.wav",
+   "variant": {
+    "size": "medium",
+    "kind": "in"
+   },
+   "description": "A round, friendly pop that lifts into place.",
+   "use_for": [
+    "Elements appearing or scaling up into view",
+    "Icons, badges and stickers popping in",
+    "Points on a chart appearing",
+    "Cards, buttons and labels"
+   ],
+   "avoid_for": [
+    "Things leaving the screen (use pop out)"
+   ],
+   "tags": [
+    "pop",
+    "appear",
+    "medium",
+    "natural"
+   ],
+   "duration": 0.06,
+   "channels": 1,
+   "sync": {
+    "at": 0.011,
+    "meets": "instant",
+    "how": "Put the sync point where the element reaches full size (pop in, bubble) or where it vanishes (pop out). For a scale-up with overshoot, the sync point at the peak of the overshoot."
+   },
+   "timing": {
+    "audible_start": 0,
+    "onset": 0,
+    "peak": 0.011,
+    "body_end": 0.034,
+    "audible_end": 0.057
+   },
+   "level": {
+    "lufs": -22.5,
+    "true_peak_dbtp": -6.5,
+    "tier": "medium"
+   },
+   "under_voiceover_db": -2,
+   "adapt": {
+    "rate": [
+     0.85,
+     1.25
+    ],
+    "notes": "Rate changes shift the pitch: a little faster for a smaller element, a little slower for a bigger one."
+   },
+   "pairs_with": [
+    {
+     "category": "whooshes",
+     "how": "Something flying in and appearing: the whoosh during the move, the pop at its end, about 3 dB under the whoosh."
+    },
+    {
+     "category": "notifications",
+     "how": "A message or badge appearing: the pop as it appears, the notification tone right after (40–80 ms)."
+    }
+   ],
+   "character": "round, lip pop",
+   "sha256": "0c92cb9be01b1b5a3b51d4a6bfe427947b228ea71bb95d5a0b6c8641b7eab511"
+  },
+  {
+   "id": "pop-small-in",
+   "name": "Pop in, small",
+   "category": "pops",
+   "file": "sounds/pops/pop-small-in.wav",
+   "variant": {
+    "size": "small",
+    "kind": "in"
+   },
+   "description": "A tiny, bright pop that lifts as it appears.",
+   "use_for": [
+    "Elements appearing or scaling up into view",
+    "Icons, badges and stickers popping in",
+    "Points on a chart appearing",
+    "Small elements: dots, icons, badges"
+   ],
+   "avoid_for": [
+    "Things leaving the screen (use pop out)",
+    "Big shapes"
+   ],
+   "tags": [
+    "pop",
+    "appear",
+    "small",
+    "natural"
+   ],
+   "duration": 0.04,
+   "channels": 1,
+   "sync": {
+    "at": 0.01,
+    "meets": "instant",
+    "how": "Put the sync point where the element reaches full size (pop in, bubble) or where it vanishes (pop out). For a scale-up with overshoot, the sync point at the peak of the overshoot."
+   },
+   "timing": {
+    "audible_start": 0,
+    "onset": 0,
+    "peak": 0.01,
+    "body_end": 0.025,
+    "audible_end": 0.038
+   },
+   "level": {
+    "lufs": -25,
+    "true_peak_dbtp": -7.6,
+    "tier": "small"
+   },
+   "under_voiceover_db": -2,
+   "adapt": {
+    "rate": [
+     0.85,
+     1.25
+    ],
+    "notes": "Rate changes shift the pitch: a little faster for a smaller element, a little slower for a bigger one."
+   },
+   "pairs_with": [
+    {
+     "category": "whooshes",
+     "how": "Something flying in and appearing: the whoosh during the move, the pop at its end, about 3 dB under the whoosh."
+    },
+    {
+     "category": "notifications",
+     "how": "A message or badge appearing: the pop as it appears, the notification tone right after (40–80 ms)."
+    }
+   ],
+   "character": "round, lip pop",
+   "sha256": "917759c812aff57bca97627a3c89c7aa5f1b4be7c9494a352cd6ba1dc0984769"
+  },
+  {
+   "id": "click-button-medium",
+   "name": "Button click, medium",
+   "category": "interface",
+   "file": "sounds/interface/click-button-medium.wav",
+   "variant": {
+    "kind": "button",
+    "intensity": "medium"
+   },
+   "description": "A clean, crisp button click.",
+   "use_for": [
+    "Pressing on-screen buttons",
+    "Submitting a form",
+    "Confirming a choice"
+   ],
+   "avoid_for": [
+    "Very quiet, delicate moments (use soft)"
+   ],
+   "tags": [
+    "click",
+    "button",
+    "medium",
+    "ui",
+    "interface",
+    "natural"
+   ],
+   "duration": 0.017,
+   "channels": 1,
+   "sync": {
+    "at": 0.009,
+    "meets": "instant",
+    "how": "Put the sync point on the frame the press lands."
+   },
+   "timing": {
+    "audible_start": 0,
+    "onset": 0,
+    "peak": 0.009,
+    "body_end": 0.014,
+    "audible_end": 0.017
+   },
+   "level": {
+    "lufs": -27,
+    "true_peak_dbtp": -9,
+    "tier": "medium"
+   },
+   "under_voiceover_db": -1,
+   "adapt": {
+    "rate": [
+     0.9,
+     1.15
+    ],
+    "notes": "Rate changes shift the pitch a little: faster sounds lighter, slower heavier."
+   },
+   "pairs_with": [
+    {
+     "category": "notifications",
+     "how": "A button that confirms something: the click first, the notification tone 60–120 ms later."
+    },
+    {
+     "category": "mechanical",
+     "how": "A physical switch on screen: the click with a mechanical switch at −6 dB."
+    }
+   ],
+   "character": "crisp, plastic click",
+   "sha256": "7ce9dde81146c6791f90e2dcc09c9be90be31e51fd604a2b580b967289605a7f"
+  },
+  {
+   "id": "writing-marker-tick",
+   "name": "Whiteboard marker tick",
+   "category": "writing-and-drawing",
+   "file": "sounds/writing-and-drawing/writing-marker-tick.wav",
+   "variant": {
+    "tool": "marker",
+    "action": "tick"
+   },
+   "description": "A marker on a whiteboard, ticking a box.",
+   "use_for": [
+    "A checkbox being ticked",
+    "A to-do list done",
+    "Approving something"
+   ],
+   "avoid_for": [
+    "Typed text (use keyboard)",
+    "Loud moments: it's a quiet, close sound"
+   ],
+   "tags": [
+    "writing",
+    "drawing",
+    "marker",
+    "tick",
+    "handwriting",
+    "whiteboard",
+    "natural"
+   ],
+   "duration": 0.243,
+   "channels": 1,
+   "sync": {
+    "at": 0.15,
+    "meets": "instant",
+    "how": "Sync point on the frame the tick's upstroke finishes."
+   },
+   "timing": {
+    "audible_start": 0,
+    "onset": 0,
+    "peak": 0.15,
+    "body_end": 0.224,
+    "audible_end": 0.237
+   },
+   "level": {
+    "lufs": -25,
+    "true_peak_dbtp": -16.6,
+    "tier": "marker"
+   },
+   "under_voiceover_db": -1,
+   "adapt": {
+    "rate": [
+     0.85,
+     1.2
+    ],
+    "notes": "For longer writing, chain two runs with a short gap; for shorter, fade the end at a gap between strokes."
+   },
+   "pairs_with": [
+    {
+     "category": "tones",
+     "how": "Items written in turn: each word or line with its step tone at −6 dB."
+    }
+   ],
+   "character": "marker, tick",
+   "sha256": "74866c21cfc8eb97898941bd329195c63f8bd9827a5914258e79939ef0972a2d"
+  },
+  {
+   "id": "notification-error-soft",
+   "name": "Error, soft",
+   "category": "notifications",
+   "file": "sounds/notifications/notification-error-soft.wav",
+   "variant": {
+    "kind": "error",
+    "intensity": "soft"
+   },
+   "description": "A soft, falling two-note marimba: something's not right, gently.",
+   "use_for": [
+    "A failed action or a wrong input",
+    "A cross or warning icon",
+    "Something that needs fixing"
+   ],
+   "avoid_for": [
+    "Positive moments",
+    "Moments that must cut through loud music (use clear)"
+   ],
+   "tags": [
+    "notification",
+    "error",
+    "soft",
+    "ui",
+    "tone",
+    "marimba",
+    "natural"
+   ],
+   "duration": 0.567,
+   "channels": 1,
+   "sync": {
+    "at": 0,
+    "meets": "instant",
+    "how": "Sync point on the frame the notification, tick or message appears."
+   },
+   "timing": {
+    "audible_start": 0,
+    "onset": 0,
+    "peak": 0.133,
+    "body_end": 0.33,
+    "audible_end": 0.528
+   },
+   "level": {
+    "lufs": -24,
+    "true_peak_dbtp": -16.3,
+    "tier": "soft"
+   },
+   "under_voiceover_db": -3,
+   "adapt": {
+    "rate": [
+     1,
+     1
+    ],
+    "notes": "Don't change the rate: it detunes the notes."
+   },
+   "tuning": "C major pentatonic",
+   "pairs_with": [
+    {
+     "category": "pops",
+     "how": "A badge or bubble appearing: the pop as it appears, the notification 40–80 ms after."
+    },
+    {
+     "category": "interface",
+     "how": "A button that confirms: the click first, the notification 60–120 ms after."
+    }
+   ],
+   "character": "warm marimba, D5 → A4",
+   "sha256": "a4fbba71503798c6c3f375b41e69d2f4dcf43866a1a29273eaa54a0280c8f339"
+  }
+ ]
+}

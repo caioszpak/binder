@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+trab/
+*.mp4
+*.mov
+*.MOV
+*.m4a
+mix_raw.wav
+exemplo/*/stills/
+exemplo/*/dn/
