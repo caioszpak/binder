@@ -127,7 +127,7 @@ E = {  # instantes dos elementos (palavra dita)
 
 # ---------- peças ----------
 def load_img(nome, lado):
-    im = Image.open(f"{IMG}/{nome}.jpg").convert("RGBA").resize((lado, lado), Image.LANCZOS)
+    im = Image.open(next(f"{IMG}/{nome}{e}" for e in (".png", ".jpg") if os.path.exists(f"{IMG}/{nome}{e}"))).convert("RGBA").resize((lado, lado), Image.LANCZOS)
     m = Image.new("L", (lado, lado), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, lado - 1, lado - 1), 40, fill=255)
     im.putalpha(m); return im
 IM = {}

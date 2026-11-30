@@ -1,0 +1,37 @@
+{
+ "estilo": "Educational medical illustration, minimalist clean flat vector infographic, square 1:1. Plain warm cream background (#F0EEE8), flat shapes with soft subtle shading, restricted palette: muted blue (#4368a3), light blue, white and soft grey; orange (#E8833A) used ONLY for what is abnormal. Lots of empty space, centered composition. ABSOLUTELY NO TEXT, NO LETTERS, NO NUMBERS, NO LABELS anywhere in the image (labels will be added later).",
+ "imagens": [
+  {
+   "nome": "eixo",
+   "momento": 12.1,
+   "palavra": "hipotálamo",
+   "descricao": "eixo hipotálamo-hipófise-tireoide normal, com retroalimentação",
+   "ref": null,
+   "prompt": "Hypothalamic-pituitary-thyroid axis drawn as a clean vertical diagram: at the top a stylized simplified brain silhouette with the small hypothalamus region highlighted in blue; in the middle the small pituitary gland (bean shape hanging from a thin stalk) in blue; at the bottom a butterfly-shaped thyroid gland in blue. Thick solid blue arrows pointing downward connecting hypothalamus to pituitary and pituitary to thyroid. From the thyroid, two small round hormone molecules float out to the right (one larger, one smaller). Thin dashed grey curved arrows go from the thyroid back up to the pituitary and the hypothalamus on the left side (negative feedback). The three structures are evenly spaced vertically, each with empty space to its right side for labels. Healthy, balanced look."
+  },
+  {
+   "nome": "primario",
+   "momento": 20.2,
+   "palavra": "tireoide",
+   "descricao": "hipotireoidismo primário: tireoide doente, hipófise forçando",
+   "ref": "eixo",
+   "prompt": "Keep EXACTLY the same composition, positions, sizes, cream background and flat vector style as the reference image. ABSOLUTELY NO TEXT, NO LETTERS, NO NUMBERS, NO LABELS. Change only this: the thyroid gland at the bottom is now the problem: draw it smaller, shrunken and faded, filled in orange (#E8833A) with a dull washed-out look. The pituitary gland in the middle is bright, glowing more intensely in blue with a soft halo, and the arrow from the pituitary down to the thyroid is much thicker and bolder (pushing hard). Only one tiny faint hormone molecule near the thyroid instead of three."
+  },
+  {
+   "nome": "secundario",
+   "momento": 33.8,
+   "palavra": "hipófise",
+   "descricao": "hipotireoidismo secundário: hipófise doente, sinal fraco",
+   "ref": "eixo",
+   "prompt": "Keep EXACTLY the same composition, positions, sizes, cream background and flat vector style as the reference image. ABSOLUTELY NO TEXT, NO LETTERS, NO NUMBERS, NO LABELS. Change only this: the pituitary gland in the middle is now the problem: draw it faded and dull, filled in orange (#E8833A), no glow. The arrow from the pituitary down to the thyroid becomes thin, pale and dashed (weak signal). The thyroid at the bottom keeps its normal shape and size, in a slightly paler blue (understimulated). Only one tiny faint hormone molecule near the thyroid instead of three."
+  },
+  {
+   "nome": "levo",
+   "momento": 57.2,
+   "palavra": "jejum",
+   "descricao": "levotiroxina em jejum, com água, antes do café",
+   "ref": null,
+   "prompt": "Minimal breakfast table scene seen from the front: on the left, one small round white pill and a clear glass of water, sharp and in focus; on the right, a coffee cup and a bread roll on a small plate, faded, semi-transparent and slightly blurred (they come later). Between them, a simple horizontal timeline line with a small round orange (#E8833A) clock in the middle; orange only on the clock. Lots of empty space above for a title."
+  }
+ ]
+}

@@ -1,9 +1,11 @@
 ---
 name: binder
-description: Edita vídeo de fala para a câmera (Reels de medicina e saúde, "uma doença em 60 segundos", explicação, dica) no estilo jump cut didático — pausas cortadas por dentro do take, zoom alternado a cada corte, título do gancho, número gigante por bloco, tela dividida com gráfico em cima, cartões animados (checklist, carimbo, exame), imagens didáticas geradas no Gemini, legenda Anton/mono palavra a palavra, beat contínuo e som em todo corte, cartão de perfil com "curte" e "segue" no fim. Devolve MP4 vertical 1080x1920. Usar quando pedirem "edita esse vídeo", "monta o Reel", "edita no estilo binder", mandarem o caminho de um vídeo ou takes, ou pedirem roteiro para regravar.
+description: Edita vídeo de fala para a câmera (Reels de medicina e saúde, "uma doença em 60 segundos", explicação, dica) no estilo jump cut didático — pausas cortadas por dentro do take, zoom alternado a cada corte, título do gancho, número gigante por bloco, tela dividida com gráfico em cima, cartões animados (checklist, carimbo, exame), imagens didáticas geradas pelo GPT (ou Gemini), legenda Anton/mono palavra a palavra, beat contínuo e som em todo corte, cartão de perfil com "curte" e "segue" no fim. Devolve MP4 vertical 1080x1920. Usar quando pedirem "edita esse vídeo", "monta o Reel", "edita no estilo binder", mandarem o caminho de um vídeo ou takes, ou pedirem roteiro para regravar.
 ---
 
 # Binder: edição de Reel didático em jump cut
+
+Funciona no **Claude Code** (como skill) e no **Codex** (o `AGENTS.md` aponta para cá). Os scripts são Python + ffmpeg, sem nada específico de um agente.
 
 Estilo tirado de 3 Reels de referência analisados quadro a quadro (corte, imagem, som). **Modelo pronto:** `exemplo/hipotireoidismo/` (Reel "Uma doença em 60 segundos: hipotireoidismo", 65 s). Para um vídeo novo, copiar `render.py` e `mix.py` do exemplo para uma pasta de trabalho e trocar só a linha do tempo (`FASES`), os painéis e as palavras-âncora.
 
@@ -12,12 +14,12 @@ Nada é publicado por aqui: entrega o MP4 e a pessoa posta.
 ## Antes da primeira vez
 - Python 3.10+, `pip install -r requirements.txt` (faster-whisper, opencv-python, numpy, pillow).
 - **ffmpeg com zscale** (o do Homebrew, do winget/gyan.dev ou do apt `ffmpeg` completo já têm).
-- Imagens: chave do Gemini em `GEMINI_API_KEY` (ambiente) ou num `.env` na pasta da skill (`GEMINI_API_KEY=...`). Pegar em https://aistudio.google.com/apikey. Sem chave, o vídeo sai sem as imagens geradas (usar só cartões).
+- Imagens: ver **`IMAGENS.md`**. Padrão = o próprio GPT (geração nativa do Codex/ChatGPT) ou a API da OpenAI (`OPENAI_API_KEY`); Gemini (`GEMINI_API_KEY`) é alternativa. Chaves no ambiente ou num `.env` na pasta da skill.
 - **Marca** em `marca/marca.json`: `handle` (o @ do cartão final), `etiqueta` (selo em cima do título do gancho) e `foto` (foto de perfil quadrada, em `marca/`). Cor de destaque em `scripts/estilo.py` (`ACC`, hoje #4368a3).
 
 ## Onde as coisas ficam
 - `scripts/estilo.py`: todas as peças visuais (legendas, título do gancho, número gigante, lista de passos, checklist, carimbo, marca-texto, antes/depois, caixa digitando, CTA). `python -I scripts/estilo.py previa.png` mostra tudo.
-- `scripts/transcrever.py` (Whisper com tempo por palavra), `scripts/cortar_pausas.py` (espaço morto), `scripts/denoise.py` (limpa a voz), `scripts/folha.py` (folha de quadros), `scripts/gerar_imagem.py` (Gemini).
+- `scripts/transcrever.py` (Whisper com tempo por palavra), `scripts/cortar_pausas.py` (espaço morto), `scripts/denoise.py` (limpa a voz), `scripts/folha.py` (folha de quadros), `scripts/gerar_imagem.py` (OpenAI ou Gemini, a partir de `img/plano.json`).
 - `assets/beat.wav` (beat hip-hop de 84 bpm, 28,6 s, em laço), `assets/sfx/` (efeitos CC0 do SFX Kit da Wyzowl, com `sounds.json`), `assets/fonts/` (Anton, Space Mono, Instrument Serif e Sans, OFL).
 
 ## Fluxo (sempre nesta ordem; mandar o caminho do vídeo já é o pedido)
@@ -26,7 +28,7 @@ Trabalhar numa pasta só do vídeo (`trab/`). `SKILL` = pasta desta skill.
 2. **Folha de quadros**: `python -I $SKILL/scripts/folha.py <video> folha.jpg` e olhar: enquadramento, cenário e **legenda queimada** (ver armadilhas).
 3. **Cortar pausas**: `MK_TAKES=<pasta do vídeo> python -I $SKILL/scripts/cortar_pausas.py words_raw.json`. Sai `bounds.json` (trechos), `words_t.json` (tempos na linha cortada) e `cuts.json` (jump cuts). Meta: **200 a 250 palavras por minuto**. Começa na primeira palavra, termina na última.
 4. **Roteiro visual** a partir das frases: tempo, fala, layout, o que entra e em qual palavra. Blocos de 2 a 6 s; layout troca **num corte**.
-5. **Imagens** (ver abaixo) em `trab/img/`.
+5. **Imagens** em `trab/img/`, seguindo `IMAGENS.md` (plano pela transcrição ou pedido curto da pessoa).
 6. **Render**: copiar `exemplo/hipotireoidismo/render.py` e `mix.py` para `trab/`, trocar `TAKE` (nome do arquivo sem extensão), as correções do Whisper, `HL` (palavras em destaque), `E` (palavras-âncora), `FASES` e os painéis. `MK_VIDEO=<video> python -I render.py --seco` (lê os tempos), depois `--quadros 1,5,12,...` (10 a 15 quadros em `stills/`, olhar todos), e só então o render inteiro **em segundo plano**.
 7. **Voz + mix**: `python -I $SKILL/scripts/denoise.py dn <TAKE>=<video>` e `python -I mix.py` (beat, voz, efeitos de `eventos.json`, -14 LUFS, pico ≤ -1 dBTP).
 8. **Conferir**: folha de quadros do resultado e escuta. Som em quase todo corte, nenhum trecho de silêncio, voz na frente.
@@ -65,12 +67,12 @@ Trabalhar numa pasta só do vídeo (`trab/`). `SKILL` = pasta desta skill.
 - Split/graf: Space Mono Bold 46 em tarja preta justa.
 - Corrigir só o que o Whisper ouviu errado ("tireodite" → tireoidite, "levo de tiroxina" → levotiroxina). Palavra ou número **dito** errado não se corrige: avisar.
 
-## Imagens (Gemini, `scripts/gerar_imagem.py`)
-- **Ouvir o vídeo antes** e só gerar o que a fala precisa: 1 imagem por ideia visual, 3 a 5 por Reel. Nada de várias versões "para escolher".
-- **Sem texto na imagem** ("ABSOLUTELY NO TEXT, NO LETTERS, NO NUMBERS"): rótulo com acento e sigla entra por código, na hora da palavra.
-- Estilo: infográfico flat, fundo creme #F0EEE8, azul #4368a3 + azul claro + branco, laranja #E8833A só no alterado, muito espaço vazio, **1:1** (cabe no painel 960 e na tela cheia).
-- Série que compara (normal × primário × secundário): gerar a 1ª e passar ela como `--ref` nas outras ("keep exactly the same composition"), para o layout bater.
-- Abrir e olhar cada uma antes de usar. Os prompts do exemplo estão em `exemplo/hipotireoidismo/prompts_gemini.md`.
+## Imagens (`IMAGENS.md`, a sub-skill binder-imagens)
+- **Ler `IMAGENS.md` antes de gerar qualquer imagem.** Dois modos: **pedido curto** (a pessoa diz em poucas palavras, ex. "eixo da tireoide", e o agente escreve o prompt completo e gera) e **automático** (o agente lê a transcrição, decide quais imagens o vídeo precisa e em que palavra entram, mostra a lista e gera depois do ok).
+- Por onde: geração nativa do GPT no Codex/ChatGPT → API da OpenAI → API do Gemini → à mão (o script imprime os prompts).
+- **Sem texto na imagem**: rótulo com acento e sigla entra por código, na hora da palavra. Estilo fixo: infográfico flat, fundo creme, cor da marca, laranja só no alterado, 1:1, série com imagem de referência.
+- 3 a 5 por Reel, 1 por ideia visual, nada de várias versões. Abrir e olhar cada uma antes de usar.
+- Exemplo real: `exemplo/hipotireoidismo/img/plano.json`.
 
 ## Som
 - **Beat contínuo** (`assets/beat.wav`) a -15 dB sob a voz, sem silêncio nenhum, fade de 0,3 s na entrada e 1,2 s no fim.

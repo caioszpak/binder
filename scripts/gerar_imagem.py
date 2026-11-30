@@ -1,60 +1,129 @@
-"""Gera 1 imagem pela API do Gemini (modo econômico, 1K, ~US$ 0,03 por imagem).
+"""Gera as imagens do vídeo pela API da OpenAI (GPT, padrão) ou do Gemini.
 
 Uso:
-    python -I gerar_imagem.py "prompt" saida.jpg [--ref base.jpg] [--proporcao 1:1] [--modelo nome]
+    python -I gerar_imagem.py --plano img/plano.json          # todas as imagens do plano, na ordem
+    python -I gerar_imagem.py "prompt" img/saida.png [--ref img/base.png]
+Opções: --provedor openai|gemini (padrão: openai se houver OPENAI_API_KEY, senão gemini)
+        --modelo <nome>   (padrão: gpt-image-1 / gemini-3.1-flash-lite-image; ou OPENAI_IMAGE_MODEL / GEMINI_IMAGE_MODEL)
+        --refazer         (gera de novo mesmo se o arquivo já existir)
 
-Chave: variável de ambiente GEMINI_API_KEY ou arquivo .env na pasta da skill com a linha
-GEMINI_API_KEY=... (o .env nunca vai para o Git). Pegue a chave em https://aistudio.google.com/apikey
+Plano (img/plano.json), escrito pelo agente seguindo IMAGENS.md:
+    {"estilo": "<bloco de estilo>", "imagens": [
+       {"nome": "eixo", "momento": "12.1", "palavra": "hipotálamo", "descricao": "...", "prompt": "...", "ref": null},
+       {"nome": "primario", "ref": "eixo", "prompt": "Keep EXACTLY ... Change only this: ..."}]}
+    Cada imagem sai em img/<nome>.png. "ref" = nome de outra imagem do plano (gerada antes) ou caminho.
+    O prompt final = estilo + prompt (o estilo não entra quando a imagem tem ref; o prompt já pede para manter tudo).
 
-Regras: 1 imagem por ideia visual, sem gerar várias versões "para escolher"; sem texto na imagem
-(o rótulo entra por código); --ref com a primeira imagem da série para o layout bater.
-Sai com 0 (ok) ou 1 (erro da API / resposta sem imagem).
+Chaves: OPENAI_API_KEY / GEMINI_API_KEY no ambiente ou num .env na pasta da skill (nunca vai para o Git).
+Sem chave nenhuma: o script avisa e imprime os prompts, para gerar à mão (ChatGPT ou gemini.google.com)
+e salvar em img/<nome>.png. Nunca gera várias versões "para escolher": 1 imagem por item do plano.
+Sai com 0 (tudo ok), 1 (alguma falhou) ou 2 (sem chave: prompts impressos).
 """
-import base64, io, json, os, sys, urllib.error, urllib.request
+import base64, io, json, os, sys, urllib.error, urllib.request, uuid
 from pathlib import Path
 
-MODELO = "gemini-3.1-flash-lite-image"
 SKILL = Path(__file__).resolve().parent.parent
 
 
-def chave():
-    if os.environ.get("GEMINI_API_KEY"):
-        return os.environ["GEMINI_API_KEY"].strip()
-    env = SKILL / ".env"
-    if env.exists():
-        for linha in env.read_text(encoding="utf-8").splitlines():
-            if linha.startswith("GEMINI_API_KEY="):
+def env(nome):
+    if os.environ.get(nome):
+        return os.environ[nome].strip()
+    f = SKILL / ".env"
+    if f.exists():
+        for linha in f.read_text(encoding="utf-8").splitlines():
+            if linha.startswith(nome + "="):
                 return linha.split("=", 1)[1].strip().strip('"')
-    sys.exit("Falta GEMINI_API_KEY (ambiente ou .env na pasta da skill).")
+    return None
+
+
+def _post(url, data, headers, timeout=300):
+    req = urllib.request.Request(url, data=data, headers=headers)
+    return json.load(urllib.request.urlopen(req, timeout=timeout))
+
+
+def openai(prompt, ref, modelo):
+    key = env("OPENAI_API_KEY")
+    if not ref:
+        r = _post("https://api.openai.com/v1/images/generations",
+                  json.dumps({"model": modelo, "prompt": prompt, "size": "1024x1024", "n": 1}).encode(),
+                  {"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
+    else:  # edição com imagem de referência (multipart)
+        b = uuid.uuid4().hex
+        parts = []
+        for k, v in (("model", modelo), ("prompt", prompt), ("size", "1024x1024"), ("n", "1")):
+            parts.append(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+        mime = "image/png" if str(ref).lower().endswith(".png") else "image/jpeg"
+        parts.append(f'--{b}\r\nContent-Disposition: form-data; name="image"; filename="{Path(ref).name}"\r\n'
+                     f'Content-Type: {mime}\r\n\r\n'.encode() + Path(ref).read_bytes() + b"\r\n")
+        parts.append(f"--{b}--\r\n".encode())
+        r = _post("https://api.openai.com/v1/images/edits", b"".join(parts),
+                  {"Content-Type": f"multipart/form-data; boundary={b}", "Authorization": f"Bearer {key}"})
+    return base64.b64decode(r["data"][0]["b64_json"])
+
+
+def gemini(prompt, ref, modelo):
+    partes = [{"text": prompt}]
+    if ref:
+        mime = "image/png" if str(ref).lower().endswith(".png") else "image/jpeg"
+        partes.append({"inlineData": {"mimeType": mime, "data": base64.b64encode(Path(ref).read_bytes()).decode()}})
+    corpo = {"contents": [{"parts": partes}],
+             "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1"}}}
+    r = _post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
+              json.dumps(corpo).encode(), {"Content-Type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY")})
+    for p in (r.get("candidates") or [{}])[0].get("content", {}).get("parts", []):
+        if "inlineData" in p:
+            return base64.b64decode(p["inlineData"]["data"])
+    raise RuntimeError("resposta sem imagem: " + str(r)[:300])
+
+
+def gerar(prompt, saida, ref, provedor, modelo):
+    from PIL import Image
+    fn = openai if provedor == "openai" else gemini
+    try:
+        img = fn(prompt, ref, modelo)
+    except urllib.error.HTTPError as e:
+        print(f"ERRO {saida}: {e.code} {e.read().decode()[:300]}"); return False
+    except Exception as e:
+        print(f"ERRO {saida}: {e}"); return False
+    saida = Path(saida); saida.parent.mkdir(parents=True, exist_ok=True)
+    im = Image.open(io.BytesIO(img)).convert("RGB")
+    im.save(saida, quality=92) if saida.suffix.lower() in (".jpg", ".jpeg") else im.save(saida)
+    print(f"OK {saida} ({im.width}x{im.height}, {provedor} {modelo})"); return True
 
 
 def main():
+    try: sys.stdout.reconfigure(encoding="utf-8")
+    except Exception: pass
     a = sys.argv[1:]
-    if len(a) < 2: sys.exit(__doc__)
-    prompt, saida = a[0], Path(a[1])
+    if not a: sys.exit(__doc__)
     def opt(n, d=None): return a[a.index(n) + 1] if n in a else d
-    ref, prop, modelo = opt("--ref"), opt("--proporcao", "1:1"), opt("--modelo", MODELO)
-    partes = [{"text": prompt}]
-    if ref:
-        mime = "image/png" if ref.lower().endswith(".png") else "image/jpeg"
-        partes.append({"inlineData": {"mimeType": mime, "data": base64.b64encode(Path(ref).read_bytes()).decode()}})
-    corpo = {"contents": [{"parts": partes}],
-             "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": prop}}}
-    req = urllib.request.Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
-        data=json.dumps(corpo).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": chave()})
-    try:
-        resp = json.load(urllib.request.urlopen(req, timeout=180))
-    except urllib.error.HTTPError as e:
-        print(f"Erro {e.code}: {e.read().decode()[:400]}"); return 1
-    for p in (resp.get("candidates") or [{}])[0].get("content", {}).get("parts", []):
-        if "inlineData" in p:
-            from PIL import Image
-            im = Image.open(io.BytesIO(base64.b64decode(p["inlineData"]["data"]))).convert("RGB")
-            saida.parent.mkdir(parents=True, exist_ok=True)
-            im.save(saida, quality=92) if saida.suffix.lower() in (".jpg", ".jpeg") else im.save(saida)
-            print(f"OK {saida} ({im.width}x{im.height}, {modelo})"); return 0
-    print("Sem imagem na resposta:", str(resp)[:400]); return 1
+    provedor = opt("--provedor") or ("openai" if env("OPENAI_API_KEY") else "gemini" if env("GEMINI_API_KEY") else None)
+    if provedor == "openai":
+        modelo = opt("--modelo") or env("OPENAI_IMAGE_MODEL") or "gpt-image-1"
+    else:
+        modelo = opt("--modelo") or env("GEMINI_IMAGE_MODEL") or "gemini-3.1-flash-lite-image"
+    if "--plano" in a:
+        pf = Path(opt("--plano")); plano = json.loads(pf.read_text(encoding="utf-8"))
+        pasta = pf.parent; estilo = plano.get("estilo", "")
+        itens = []
+        for x in plano["imagens"]:
+            ref = x.get("ref")
+            if ref and not Path(ref).suffix: ref = pasta / f"{ref}.png"
+            prompt = x["prompt"] if ref else f"{estilo} {x['prompt']}".strip()
+            itens.append((pasta / f"{x['nome']}.png", prompt, ref))
+    else:
+        itens = [(Path(a[1]), a[0], opt("--ref"))]
+    if not provedor:
+        print("Sem OPENAI_API_KEY nem GEMINI_API_KEY. Gere à mão (ChatGPT ou gemini.google.com), 1:1, e salve assim:\n")
+        for saida, prompt, ref in itens:
+            print(f"== {saida}" + (f"  (anexar {ref} como referência)" if ref else "") + f"\n{prompt}\n")
+        return 2
+    ok = True
+    for saida, prompt, ref in itens:
+        if saida.exists() and "--refazer" not in a:
+            print(f"já existe {saida}"); continue
+        ok &= gerar(prompt, saida, ref, provedor, modelo)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
